@@ -1,0 +1,51 @@
+name: Independent Lean Build
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Check Lean version
+        run: |
+          cat lean-toolchain
+          lean --version
+          lake --version
+
+      - name: Build project
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+
+      - name: Scan for unproved declarations
+        if: always()
+        run: |
+          grep -RnE '\b(sorry|admit|axiom|unsafe)\b' \
+            --include='*.lean' \
+            --exclude-dir=.lake \
+            --exclude-dir=.git . || true
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-build-log
+          path: build.log
+      - name: Independent kernel verification
+        run: lake check --paranoid
