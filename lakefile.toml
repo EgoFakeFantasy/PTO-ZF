@@ -1,0 +1,19 @@
+name = "zf_dots"
+version = "0.1.0"
+defaultTargets = ["Dots"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "Dots"
+
+[[require]]
+name = "Foundation"
+git = "https://github.com/FormalizedFormalLogic/Foundation"
+rev = "14119ba5988abb0b18853362c94f7cde76673b50"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
